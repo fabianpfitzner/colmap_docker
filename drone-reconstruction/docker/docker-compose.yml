@@ -1,0 +1,51 @@
+version: "3.8"
+services:
+  drone-reconstruction:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    # CPU allocation: specify CPU cores by index (e.g., "0-63" uses cores 0 through 63)
+    # Adjust based on your system's available cores and desired resource allocation
+    cpuset: "0-63"
+
+    # User mapping: MUST match your host UID:GID for proper file permissions
+    # Get your values with: id
+    # This prevents permission issues with bind-mounted volumes
+    # TODO: Change this to your actual UID:GID before running!
+    user: 1000:1000
+
+    # Enable NVIDIA GPU support
+    runtime: nvidia
+
+    # Shared memory size for large-scale reconstructions
+    # Increase if processing very large datasets
+    shm_size: "8gb"
+
+    # System resource limits
+    ulimits:
+      memlock: -1  # Unlimited memory locking (required for some CUDA operations)
+      stack: 67108864  # 64MB stack size
+
+    # Bind mount volumes to share data between host and container
+    volumes:
+      # Project data: input videos and output reconstructions
+      - type: bind
+        source: ./../projects
+        target: /home/drone-reconstruction/projects
+      # Processing scripts
+      - type: bind
+        source: ./../scripts
+        target: /home/drone-reconstruction/scripts
+
+    # GPU configuration: specify GPU device(s) to use
+    # Use "0" for first GPU, "1" for second, "all" for all available GPUs
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=0
+
+    # Keep container running and attach to terminal
+    stdin_open: true
+    tty: true
+
+    # Entry point: run the main processing script
+    command: sh /home/drone-reconstruction/scripts/run.sh

@@ -1,0 +1,35 @@
+# Project data and results - these can be large and contain user data
+drone-reconstruction/projects/*/videos/
+drone-reconstruction/projects/*/extracted_frames/
+drone-reconstruction/projects/*/colmap/
+
+# Keep the projects directory structure but ignore content
+!drone-reconstruction/projects/.gitkeep
+
+# Docker volumes and build artifacts
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# IDE and Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS files
+Thumbs.db
+
